@@ -43,10 +43,32 @@ void main() {
     expect(palette.textOf(CellColor.rgb | 0x336699), const Color(0xFF336699));
   });
 
+  test('непрозрачный цвет темы не закрывает текст в выделении', () {
+    final opaqueTheme = FcTheme(
+      colors: const _OpaqueSelectionColors(),
+      metrics: theme.metrics,
+      icons: theme.icons,
+      fonts: theme.fonts,
+    );
+
+    expect(
+      terminalThemeOf(opaqueTheme).selection,
+      const Color(0xAA336699),
+      reason: 'xterm рисует выделение поверх текста: заливка обязана быть полупрозрачной',
+    );
+  });
+
   test('шестнадцать цветов ANSI приходят из темы', () {
     const colors = DefaultColors();
     expect(colors.terminalAnsi.length, 16);
     expect(palette.textOf(CellColor.named | 1), colors.terminalAnsi[1], reason: 'красный');
     expect(palette.textOf(CellColor.named | 12), colors.terminalAnsi[12], reason: 'яркий синий');
   });
+}
+
+class _OpaqueSelectionColors extends DefaultColors {
+  const _OpaqueSelectionColors();
+
+  @override
+  Color get terminalSelection => const Color(0xFF336699);
 }

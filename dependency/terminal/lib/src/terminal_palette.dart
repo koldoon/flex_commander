@@ -13,7 +13,10 @@ TerminalTheme terminalThemeOf(FcTheme theme) {
 
   return TerminalTheme(
     cursor: colors.terminalCursor,
-    selection: colors.terminalSelection,
+    // `xterm` рисует выделение после строки, то есть поверх букв. Непрозрачная
+    // заливка из темы закрыла бы их при любом RGB; прозрачность та же, что у
+    // собственного умолчания `xterm` (0xAA).
+    selection: colors.terminalSelection.withValues(alpha: 0xAA / 0xFF),
     foreground: colors.terminalText,
     // Фон рисует не терминал, а место под ним: вид стоит прозрачным поверх
     // фона окна (`backgroundOpacity: 0`).
